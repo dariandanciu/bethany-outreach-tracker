@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bethany Outreach Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f3ea; --card:#fffdf8; --ink:#1d2433; --muted:#6b7280; --line:#e6dfcf;
+  --navy:#1f3a5f; --gold:#b8912f; --gold-soft:#f3e7c4;
+  --good:#2f7d4f; --bad:#b4413a; --bad-soft:#f8e1de; --good-soft:#dff0e5;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141a24; --card:#1c2431; --ink:#ece7dc; --muted:#9aa3b2; --line:#2e3a4c;
+  --navy:#9cb8e0; --gold:#d9b45a; --gold-soft:#3a3220;
+  --good:#6cc391; --bad:#ec8a80; --bad-soft:#3c2422; --good-soft:#1f3529;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+header{background:#1f3a5f;color:#fff;padding:18px 16px 0}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+.brand h1{font:700 28px/1 'Cormorant Garamond',Georgia,serif;margin:0;letter-spacing:.3px}
+.brand small{display:block;color:#e7cf8a;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin-top:3px}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav button{background:none;border:0;color:#cfd9e8;padding:10px 14px;font:500 14px Inter,sans-serif;cursor:pointer;border-radius:8px 8px 0 0;white-space:nowrap}
+nav button.on{background:var(--bg);color:var(--ink)}
+.wrap{max-width:1100px;margin:0 auto}
+main{padding:20px 16px 60px}
+h2{font:700 26px 'Cormorant Garamond',Georgia,serif;margin:0 0 4px;color:var(--navy)}
+h3{font:600 15px Inter,sans-serif;margin:0 0 10px;color:var(--navy);display:flex;align-items:center;gap:8px;justify-content:space-between}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.8px}
+.stat .v{font:700 28px 'Cormorant Garamond',Georgia,serif;margin-top:2px}
+.stat.gold{border-top:3px solid var(--gold)}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+a:hover{color:var(--gold)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.auto td{background:var(--good-soft)}
+tr.total td{font-weight:600;border-bottom:0;border-top:2px solid var(--line)}
+input,select,textarea{font:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 6px;width:100%}
+input:hover,select:hover,textarea:hover{border-color:var(--line)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);background:var(--card)}
+input.n{text-align:right;min-width:70px}
+tr.gift td{background:color-mix(in srgb, var(--good-soft) 55%, transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips > .note{flex-basis:100%}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:3px 4px 3px 4px}
+.chip input.n{width:46px;min-width:0;text-align:center;border-color:var(--line);background:var(--card);border-radius:99px;padding:3px 4px}
+.chip .x{font-size:16px;padding:2px 6px}
+.addsel{width:auto;border:1px dashed var(--line);border-radius:99px;padding:5px 10px;color:var(--navy)}
+table.don{max-width:560px}
+.chip.person{padding:5px 4px 5px 12px;font-weight:500}
+ul.ideas{list-style:none;margin:0;padding:0}
+.idea{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.idea:last-child{border-bottom:0}
+.idea label{flex:1;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.idea input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--gold)}
+.idea.done span{text-decoration:line-through;color:var(--muted)}
+.extra{display:flex;justify-content:flex-end;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-top:10px}
+.extra .field{width:170px} .extra .field input{text-align:right}
+.extra .sum{text-align:right;padding-bottom:4px} .extra .sum b{display:block;font-size:20px}
+select{min-width:130px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.field input,.field select{border-color:var(--line);background:var(--card)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row .field{flex:1;min-width:150px}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn{background:#2c5282} }
+.btn.gold{background:var(--gold);color:#1d2433}
+.btn.ghost{background:none;color:var(--navy);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:4px 8px;border-radius:6px}
+.x:hover{color:var(--bad);background:var(--bad-soft)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.good{background:var(--good-soft);color:var(--good)}
+.shop{background:var(--gold-soft);border:1px solid var(--gold);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.shop ul{margin:6px 0 0;padding-left:20px;columns:2;column-gap:28px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:800px){.two{grid-template-columns:1fr}.shop ul{columns:1}}
+.note{font-size:13px;color:var(--muted)}
+.outpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.outpick select{width:auto;border-color:var(--line);background:var(--card);font-weight:600}
+nav .ic{display:none}
+#sync{margin-left:auto;font-size:12px;color:#cfd9e8;white-space:nowrap}
+#sync.err{color:#f2a49c}
+
+/* ---------- phone mode ---------- */
+@media (max-width:700px){
+  body{font-size:16px;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  input,select,textarea{font-size:16px} /* stops iPhone zooming in on tap */
+  header{padding:12px 16px 12px}
+  .brand h1{font-size:23px} .brand small{font-size:10px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:10;margin:0;background:#1f3a5f;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+      display:grid;grid-template-columns:repeat(6,1fr);box-shadow:0 -2px 10px rgba(0,0,0,.2)}
+  nav button{border-radius:10px;padding:8px 0;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button .ic{display:block;font-size:19px;line-height:1}
+  nav button.on{background:rgba(255,255,255,.14);color:#fff}
+  nav button .long{display:none}
+  main{padding:16px 12px 24px}
+  h2{font-size:24px}
+  .card{padding:14px 12px;border-radius:14px}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{padding:12px} .stat .v{font-size:24px}
+  .outpick select{width:100%;flex-basis:100%;padding:10px;font-size:16px}
+  .outpick .btn{flex:1}
+  .outpick span{display:none}
+  .btn,.btn.sm{padding:11px 14px;font-size:14px}
+  .x{min-width:36px;min-height:36px;font-size:20px}
+  .chip .x{min-width:32px;min-height:32px}
+  .row .field{min-width:calc(50% - 6px)}
+  h3{flex-wrap:wrap}
+  /* tables become stacked cards */
+  table.stack, table.stack tbody{display:block}
+  table.stack tr:first-child{display:none}
+  table.stack tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;position:relative;border:1px solid var(--line);border-radius:12px;padding:10px 10px 8px;margin-bottom:10px;background:var(--bg)}
+  table.stack td{display:block;border:0;padding:0;text-align:left}
+  table.stack td[data-l]::before{content:attr(data-l);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:2px 0 1px}
+  table.stack td.wide{grid-column:1/-1;padding-right:36px}
+  table.stack td.wide + td.wide{padding-right:0}
+  table.stack td.del{position:absolute;top:6px;right:4px}
+  table.stack input,table.stack select{border-color:var(--line);background:var(--card);padding:8px}
+  table.stack input.n{text-align:left}
+  table.stack tr.gift{background:var(--good-soft)} table.stack tr.gift td{background:none}
+  table.don tr{grid-template-columns:1fr 120px}
+  table.don td[data-l="From"]{padding-right:0}
+  table.don tr[data-list] td.num{padding-right:30px}
+  table.itm tr{grid-template-columns:1fr}
+  table.inv tr.packs{background:var(--gold-soft)}
+  table.stack td.empty{display:none}
+  table.stack tr.auto td.note{grid-column:1/-1}
+  table.stack tr.auto{background:var(--good-soft)} table.stack tr.auto td{background:none}
+  table.stack tr.total{display:flex;justify-content:space-between;background:none;border:0;padding:4px 4px 0;font-size:17px}
+  table.inv tr{grid-template-columns:repeat(3,1fr)}
+  table.inv td.wide{padding-right:80px}
+  table.inv td.tag{position:absolute;top:10px;right:10px}
+  table.inv td b{font-size:18px}
+}
+@media print{header nav,.btn,.x,.noprint{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="14" y="3" width="6" height="28" rx="1.5" fill="#d9b45a"/><rect x="6" y="10" width="22" height="6" rx="1.5" fill="#d9b45a"/></svg>
+      <div><h1>Bethany Outreach</h1><small>Homeless Ministry · Supply &amp; Fund Tracker</small></div>
+    </div>
+    <span id="sync"></span>
+  </div>
+  <div class="wrap"><nav id="nav"></nav></div>
+</header>
+<main class="wrap" id="app"></main>
+
+<script>
+const KEY = 'bethany-outreach-v1';
+const uid = () => Math.random().toString(36).slice(2, 9);
+const $ = (s, el = document) => el.querySelector(s);
+const money = n => (n < 0 ? '−$' : '$') + Math.abs(n || 0).toFixed(2);
+// typed numbers can include "$" or commas — keep just the number
+const num = v => { const n = parseFloat(String(v ?? '').replace(/[^0-9.\-]/g, '')); return isNaN(n) ? 0 : n; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDate = d => d ? new Date(d + 'T12:00').toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'}) : 'No date';
+const has = v => v !== null && v !== undefined && v !== '';
+// plain typing boxes (no up/down scroller); phones still get the number keypad
+const numBox = (attrs, val, ph = '') => `<input class="n" type="text" inputmode="decimal" autocomplete="off" ${attrs} value="${has(val) ? esc(val) : ''}" placeholder="${esc(ph)}">`;
+
+/* ---------- starting point and older saved data ---------- */
+const DATA_VERSION = 3;
+// what went into each care package (from the old spreadsheet's "New Care Packages" lists), used to convert version-2 data
+const RECIPES = {
+  '2024-11-01': {}, '2025-09-20': {}, '2025-11-08': {}, '2025-12-13': {},
+  '2026-02-07': {hats:1, gloves:1, socks:1, fruitsnacks:1, handwarmers:1},
+  '2026-05-16': {hats:1, gloves:1, socks:1, fruitsnacks:1},
+  '2026-07-25': {socks:1, fruitsnacks:1, electrolytes:2, wipes:1},
+  '2026-10-17': {hats:1, gloves:1, socks:1, electrolytes:2, fruitsnacks:1, granola:1, wipes:1}
+};
+
+// first run on a new computer: the usual items, no outreaches yet
+function seed() {
+  const items = [
+    ['hats','Hats'],['gloves','Gloves (pairs)'],['socks','Socks (pairs)'],['electrolytes','Electrolyte packets'],
+    ['fruitsnacks','Fruit snacks'],['granola','Granola / protein bars'],['wipes','Wet wipes (packs)'],['verse','Bible verse cards'],
+    ['handwarmers','Hand warmers'],['bible_en','English Bibles'],['bible_es','Spanish Bibles'],['bible_kids','Kids Bibles'],
+    ['water','Water bottles'],['pads','Period pads (sets)'],['blankets','Blankets'],['sleepingbags','Sleeping bags'],
+    ['scarves','Scarves'],['sanitizer','Hand sanitizer'],['snacks','Other snacks / chips'],['clothing','Extra clothing'],
+    ['bags','Gallon ziplock bags','supply'],['toothbrush','Toothbrushes'],['toothpaste','Toothpaste']
+  ].map(([id,name,kind='give']) => ({id,name,kind}));
+  return { version:DATA_VERSION, me:'Me', items, outreaches:[], ideas:[] };
+}
+
+// bring older saved data up to the current layout (nothing typed in is lost)
+function migrate(d) {
+  if (!d || !d.outreaches) return null;
+  if (d.version === 2) {
+    const defRecipe = Object.fromEntries(d.items.filter(i => num(i.perPack) > 0 && i.id !== 'bags').map(i => [i.id, num(i.perPack)]));
+    d.items.forEach(i => { i.kind = i.id === 'bags' ? 'supply' : 'give'; delete i.perPack; });
+    const nameOf = id => (d.items.find(i => i.id === id) || {}).name || '';
+    d.outreaches.forEach(o => {
+      o.recipe = o.recipe || {...(o.date in RECIPES ? RECIPES[o.date] : defRecipe)};
+      // item donations now live in "Supplies" as donated rows
+      (o.donations || []).forEach(dn => {
+        if (dn.itemId && num(dn.qty)) o.purchases.push({id:uid(), desc:`${num(dn.qty)} ${nameOf(dn.itemId)}`, itemId:dn.itemId, qty:num(dn.qty), cost:0, store:'', paidBy:dn.name, donated:true});
+      });
+      o.donations = (o.donations || []).filter(dn => num(dn.amount) || !dn.itemId).map(({id,name,amount}) => ({id,name,amount}));
+      o.purchases.forEach(p => p.donated = !!p.donated);
+      delete o.handedOut; delete o.givenPacks;
+      if (o.date === '2026-07-25' && o.counted) {   // updated Google Sheet
+        if (num(o.counted.handwarmers) === 35) o.counted.handwarmers = 36;
+        if (!has(o.counted.blankets)) o.counted.blankets = 7;
+      }
+    });
+    d.version = 3;
+  }
+  if (d.version !== DATA_VERSION) return null;
+  d.ideas = d.ideas || firstIdeas();
+  return d;
+}
+// from the note in the Google Sheet
+const firstIdeas = () => [{ id:uid(), text:'Next outreach add John 3:16 verses', done:false, date:'2026-10-18' }];
+
+/* ---------- storage: server (shared with phone) when served over http, else this browser ---------- */
+// S is the ministry's data (shared, saved). ui is just where this device is looking (never sent anywhere).
+const ONLINE = location.protocol.startsWith('http');
+const UI_KEY = 'bethany-outreach-view';
+let S, saveTimer, dirty = false;
+const ui = (() => { try { return JSON.parse(localStorage.getItem(UI_KEY)) || {}; } catch { return {}; } })();
+ui.tab = ui.tab || 'outreach';
+const saveUi = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch {} };
+const setStatus = (txt, err) => { const el = $('#sync'); if (el) { el.textContent = txt; el.className = err ? 'err' : ''; } };
+const loadLocal = () => { try { return migrate(JSON.parse(localStorage.getItem(KEY))); } catch { return null; } };
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+  if (!ONLINE) return;
+  dirty = true; clearTimeout(saveTimer); setStatus('Saving…');
+  saveTimer = setTimeout(push, 500);
+};
+async function push() {
+  try {
+    const r = await fetch('api/data', { method:'PUT', headers:{'Content-Type':'application/json', 'X-Rev': String(S.rev || 0)}, body: JSON.stringify(S) });
+    if (r.status === 409) {
+      // someone saved from another device since this page loaded — load theirs instead of overwriting it
+      dirty = false; await pull(); render();
+      setStatus('⚠ Reloaded', true);
+      alert('This was changed on another device, so the page just loaded the newest version.\n\nPlease redo your last change.');
+      return;
+    }
+    if (!r.ok) throw 0;
+    S.rev = (await r.json()).rev;
+    dirty = false; setStatus('✓ Saved');
+  } catch { setStatus('⚠ Not saved — retrying', true); saveTimer = setTimeout(push, 5000); }
+}
+// returns 'ok', 'migrated' (needs saving), 'empty' (server has no data yet) or 'fail'
+async function pull() {
+  try {
+    const r = await fetch('api/data', { cache:'no-store' }); if (!r.ok) throw 0;
+    const raw = await r.json(); const wasOld = raw && raw.version !== DATA_VERSION;
+    const d = migrate(raw); if (!d) return 'empty';
+    delete d.tab; delete d.current;   // older saves kept the screen in the data
+    S = d;
+    setStatus('✓ Synced'); return wasOld ? 'migrated' : 'ok';
+  } catch { setStatus('⚠ Offline', true); return 'fail'; }
+}
+// coming back to the tab/app: grab changes made on the other device
+document.addEventListener('visibilitychange', async () => {
+  if (ONLINE && document.visibilityState === 'visible' && !dirty && await pull() !== 'fail') render();
+});
+
+/* ---------- calculations ---------- */
+const today = () => new Date().toISOString().slice(0,10);
+const sorted = () => [...S.outreaches].sort((a,b) => (a.date||'').localeCompare(b.date||''));
+const itemName = id => (S.items.find(i => i.id === id) || {}).name || '—';
+const me = () => (S.me || '').trim() || 'Me';
+const teamNames = () => [...new Set([me(), ...S.outreaches.flatMap(o => o.team || [])])].sort((a,b) => a.localeCompare(b));
+const people = () => [...new Set([me(), ...S.outreaches.flatMap(o => [...o.donations.map(d => d.name), ...o.purchases.map(p => p.paidBy)])]
+  .map(n => (n || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+
+// Every outreach picks up where the one before it (by date) left off, so the whole history is one pass.
+function ledger() {
+  const out = new Map();
+  let prev = null;
+  for (const o of sorted()) { prev = settle(o, prev); out.set(o.id, prev); }
+  return out;
+}
+const calc = o => ledger().get(o.id);
+
+// One outreach's money and supplies, given the result of the outreach before it (or null).
+function settle(o, prev) {
+  const useCarry = !!(o.carry && prev);
+  const carriedFund = useCarry ? prev.endFund : 0;
+  const hasOverride = has(o.fundOverride);
+  const startFund = hasOverride ? num(o.fundOverride) : carriedFund;
+  const start = useCarry ? {...prev.end} : {...o.start};
+  const counted = o.counted || {}, recipe = o.recipe || {};
+  const cash = o.donations.reduce((s,d) => s + num(d.amount), 0);
+  const bought = o.purchases.filter(p => !p.donated);
+  // purchases with a "Paid by" name were paid personally — that counts as that person's donation
+  const fromFund = p => !(p.paidBy || '').trim();
+  const itemsCost = bought.reduce((s,p) => s + num(p.cost), 0);
+  const tax = num(o.tax);   // tax, shipping, anything not on a single line — paid from the fund
+  const fundSpent = bought.filter(fromFund).reduce((s,p) => s + num(p.cost), 0) + tax;
+  const payers = {};
+  bought.filter(p => !fromFund(p)).forEach(p => { const k = p.paidBy.trim(); payers[k] = (payers[k]||0) + num(p.cost); });
+  const personal = Object.values(payers).reduce((s,v) => s + v, 0);
+  const spent = fundSpent + personal;
+  // the fund never goes negative: any shortfall was covered by me, so it's my donation
+  const before = startFund + cash - fundSpent;
+  const cover = before < -0.005 ? -before : 0;
+  const raised = cash + personal + cover;
+  // everyone who gave money this outreach: {name: {cash, paid, cover}}
+  const givers = {};
+  const give = (n, k, v) => { n = (n || '').trim() || 'Anonymous'; givers[n] = givers[n] || {cash:0, paid:0, cover:0}; givers[n][k] += v; };
+  o.donations.forEach(d => num(d.amount) && give(d.name, 'cash', num(d.amount)));
+  Object.entries(payers).forEach(([n,v]) => give(n, 'paid', v));
+  if (cover) give(me(), 'cover', cover);
+
+  const startPacks = num(start.care);
+  const toMake = Math.max(0, num(o.target) - startPacks);
+  const qtyOf = (arr, id) => arr.filter(p => p.itemId === id).reduce((s,p) => s + num(p.qty), 0);
+  const rows = S.items.map(it => {
+    const st = num(start[it.id]), b = qtyOf(bought, it.id), dn = qtyOf(o.purchases.filter(p => p.donated), it.id);
+    const total = st + b + dn, need = toMake * num(recipe[it.id]);
+    const cnt = has(counted[it.id]) ? num(counted[it.id]) : null;
+    const expectLeft = Math.max(0, total - need);
+    // given away = what we had minus what was left; before counting, assume just what went into packages
+    const given = cnt !== null ? Math.max(0, total - cnt) : need;
+    return { it, st, bought:b, donated:dn, total, need, expectLeft, counted:cnt, given, estimated: cnt === null, short: Math.max(0, need - total) };
+  });
+  const packsCounted = has(counted.care) ? num(counted.care) : null;
+  // not counted yet → assume every package on hand was handed out
+  const packsGiven = Math.max(0, startPacks + toMake - (packsCounted ?? 0));
+  // a count always wins; otherwise use the same assumption as "given away", so the two agree
+  const end = { care: packsCounted !== null ? packsCounted : startPacks + toMake - packsGiven };
+  rows.forEach(r => end[r.it.id] = r.counted !== null ? r.counted : r.expectLeft);
+  return { startFund, carriedFund, hasOverride, itemsCost, tax, cash, raised, spent, fundSpent, personal, payers, cover, givers,
+           endFund: startFund + raised - spent, start, startPacks, toMake, packsGiven, rows, end, prev, useCarry,
+           upcoming: (o.date || '9999') >= today() };
+}
+
+/* ---------- views ---------- */
+const TABS = [['overview','📊','Overview',''],['outreach','📝','Outreach',''],['team','🙏','Team',''],['ideas','💡','Ideas',''],['items','📦','Items',''],['backup','💾','Backup',' & Settings']];
+function renderNav() {
+  $('#nav').innerHTML = TABS.map(([k,ic,l,more]) => `<button class="${ui.tab===k?'on':''}" data-act="tab" data-arg="${k}"><span class="ic">${ic}</span><span>${l}<span class="long">${more}</span></span></button>`).join('');
+}
+let L;   // this redraw's ledger: every outreach's numbers, worked out once
+const VIEWS = { overview, outreach, team, ideas, items, backup };
+function render() {
+  renderNav();
+  L = ledger();
+  $('#app').innerHTML = (VIEWS[ui.tab] || outreach)();
+}
+
+function overview() {
+  const list = sorted(), cs = list.map(o => L.get(o.id));
+  const sum = f => cs.reduce((s,c) => s + f(c), 0);
+  const raised = sum(c => c.raised), spent = sum(c => c.spent);
+  const fund = cs.length ? cs[cs.length-1].endFund : 0;
+  const done = cs.filter(c => !c.upcoming);   // outreaches that already happened
+  const packs = done.reduce((s,c) => s + c.packsGiven, 0);
+  const withServed = list.filter(o => has(o.served));
+  const served = withServed.reduce((s,o) => s + num(o.served), 0), servedCount = withServed.length;
+  const donors = {};
+  cs.forEach(c => Object.entries(c.givers).forEach(([n,g]) => {
+    const d = donors[n] = donors[n] || {cash:0, paid:0, cover:0};
+    d.cash += g.cash; d.paid += g.paid; d.cover += g.cover;
+  }));
+  const dl = Object.entries(donors).map(([n,d]) => [n, d, d.cash + d.paid + d.cover]).sort((a,b) => b[2]-a[2]);
+  const detail = d => [d.cash && `${money(d.cash)} given`, d.paid && `${money(d.paid)} paid for supplies`, d.cover && `${money(d.cover)} covered shortfalls`].filter(Boolean);
+  const gave = {};
+  done.forEach(c => c.rows.forEach(r => { if (r.it.kind !== 'supply' && r.given) gave[r.it.id] = (gave[r.it.id]||0) + r.given; }));
+  const gl = Object.entries(gave).sort((a,b) => b[1]-a[1]);
+  return `
+  <h2>Ministry Overview</h2><p class="sub">Everything across all ${list.length} outreaches, calculated automatically.</p>
+  <div class="grid">
+    <div class="stat gold"><div class="k">Current fund</div><div class="v">${money(fund)}</div></div>
+    <div class="stat"><div class="k">Total donated</div><div class="v pos">${money(raised)}</div></div>
+    <div class="stat"><div class="k">Total spent</div><div class="v">${money(spent)}</div></div>
+    <div class="stat"><div class="k">Care packages given</div><div class="v">${packs}</div></div>
+    <div class="stat"><div class="k">Outreaches done</div><div class="v">${done.length}</div></div>
+    <div class="stat"><div class="k">People served</div><div class="v">${served || '–'}</div>${served ? `<div class="note">from ${servedCount} outreach${servedCount===1?'':'es'} with a count</div>` : '<div class="note">add it on each outreach</div>'}</div>
+    <div class="stat"><div class="k">Team members</div><div class="v">${teamNames().filter(n => S.outreaches.some(o => (o.team||[]).includes(n))).length || '–'}</div></div>
+    <div class="stat"><div class="k">Avg. spent per outreach</div><div class="v">${money(done.length ? done.reduce((s,c) => s + c.spent, 0) / done.length : 0)}</div></div>
+  </div>
+  <div class="card"><h3>Outreaches</h3><div class="tablewrap"><table class="stack ovr">
+    <tr><th>Outreach</th><th class="num">Donated</th><th class="num">Spent</th><th class="num">Fund after</th></tr>
+    ${list.map((o,i) => { const c = cs[i]; return `<tr>
+      <td class="wide"><a href="#" data-act="open" data-arg="${o.id}"><b>${esc(o.title||'Outreach')}</b></a><div class="note">${fmtDate(o.date)}</div></td>
+      <td class="num" data-l="Donated">${money(c.raised)}</td><td class="num" data-l="Spent">${money(c.spent)}</td>
+      <td class="num" data-l="Fund after"><b>${money(c.endFund)}</b></td></tr>`; }).join('')}
+  </table></div></div>
+  <div class="two">
+    <div class="card"><h3>Donors (all time)</h3>${dl.length ? `<table>${dl.map(([n,d,t]) => { const parts = detail(d); return `<tr>
+        <td>${esc(n)}${parts.length > 1 || !d.cash ? `<div class="note">${parts.join(' · ')}</div>` : ''}</td>
+        <td class="num">${money(t)}</td></tr>`; }).join('')}
+      <tr class="total"><td>Total</td><td class="num">${money(raised)}</td></tr></table>` : '<p class="note">No donations yet.</p>'}
+      <p class="note">This includes money people gave, supplies people paid for themselves, and any shortfall covered by ${esc(me())}.</p></div>
+    <div class="card"><h3>Given away (all time)</h3>
+      <table><tr><td><b>Care packages</b></td><td class="num"><b>${packs}</b></td></tr>
+      ${gl.map(([id,n]) => `<tr><td>${esc(itemName(id))}</td><td class="num">${n}</td></tr>`).join('')}</table>
+      <p class="note">Worked out from what you had minus what was counted left after each outreach.</p></div>
+  </div>`;
+}
+
+function outreach() {
+  if (!S.outreaches.length) return `<div class="card"><p>No outreaches yet.</p><button class="btn" data-act="newOut">+ New outreach</button></div>`;
+  const o = cur() || sorted().at(-1);
+  ui.current = o.id;
+  const c = L.get(o.id);
+  const opts = S.items.map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('');
+  const sel = v => `<option value="">— none / other —</option>` + opts.replace(`value="${v}"`, `value="${v}" selected`);
+  const shortList = c.rows.filter(r => r.short > 0);
+  const recipe = o.recipe || {};
+  const inPack = Object.keys(recipe).filter(id => S.items.some(i => i.id === id));
+  const shown = c.useCarry ? c.rows.filter(r => r.st || r.bought || r.donated || r.need || r.counted !== null) : c.rows;
+  return `
+  <datalist id="people">${people().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+  <div class="outpick noprint">
+    <select data-act="pick">${sorted().map(x => `<option value="${x.id}" ${x.id===o.id?'selected':''}>${fmtDate(x.date)} — ${esc(x.title||'Outreach')}</option>`).join('')}</select>
+    <button class="btn gold sm" data-act="newOut">+ New outreach</button>
+    <button class="btn ghost sm" data-act="print">Print report</button>
+    <span style="flex:1"></span><button class="btn ghost sm" data-act="delOut">Delete</button>
+  </div>
+
+  <div class="card"><div class="row">
+    <div class="field" style="flex:2"><label>Name</label><input data-f="title" value="${esc(o.title)}"></div>
+    <div class="field"><label>Date</label><input type="date" data-f="date" value="${esc(o.date)}"></div>
+    <div class="field" style="min-width:220px"><label>Starting money &amp; supplies</label>
+      <select data-f="carry" ${c.prev?'':'disabled'}><option value="1" ${c.useCarry?'selected':''}>Carry over from previous outreach</option><option value="0" ${c.useCarry?'':'selected'}>Enter manually</option></select></div>
+    <div class="field"><label>Money left from before</label>${numBox('data-f="fundOverride"', c.hasOverride ? num(o.fundOverride) : '', c.useCarry ? c.carriedFund.toFixed(2) + ' (carried over)' : '0.00')}</div>
+  </div>
+  ${c.hasOverride && c.useCarry && Math.abs(c.carriedFund - c.startFund) > 0.005 ? `<p class="note" style="margin:8px 0 0">Typed in by hand. Carried over from last time would be ${money(c.carriedFund)}. Clear the box to use that.</p>` : ''}
+  </div>
+
+  <div class="card"><h3>Team</h3>
+    <datalist id="teamnames">${teamNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="chips">
+      ${(o.team || []).map(n => `<span class="chip person">${esc(n)}<button class="x" data-act="removeTeam" data-arg="${esc(n)}" title="Remove">×</button></span>`).join('')}
+      <input class="addsel noprint" list="teamnames" data-act="addTeam" placeholder="+ Add who went…" style="min-width:180px">
+    </div>
+    <div class="row" style="margin-top:14px">
+      <div class="field" style="flex:2"><label>Where</label><input data-f="location" value="${esc(o.location)}" placeholder="e.g. downtown, under the bridge…"></div>
+      <div class="field"><label>People served</label>${numBox('data-f="served"', has(o.served) ? num(o.served) : '', 'how many?')}</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="stat"><div class="k">Left from before</div><div class="v">${money(c.startFund)}</div></div>
+    <div class="stat"><div class="k">+ Donations</div><div class="v pos">${money(c.raised)}</div></div>
+    <div class="stat"><div class="k">− Spent</div><div class="v">${money(c.spent)}</div></div>
+    <div class="stat gold"><div class="k">= Left over</div><div class="v pos">${money(c.endFund)}</div></div>
+  </div>
+  ${c.cover ? `<p class="note" style="margin-top:-6px">Purchases went ${money(c.cover)} over what the fund had, so that's counted as a donation from ${esc(me())}.</p>` : ''}
+
+  <div class="card"><h3>Supplies <span><button class="btn ghost sm" data-act="payAll">Paid by…</button> <button class="btn ghost sm" data-act="addG">+ Donated supplies</button> <button class="btn sm" data-act="addP">+ Bought</button></span></h3>
+    <div class="tablewrap"><table class="stack">
+      <tr><th>What</th><th>Counts toward item</th><th class="num">Qty</th><th class="num">Cost</th><th class="num">Each</th><th>Store / receipt</th><th>Paid / given by</th><th></th></tr>
+      ${o.purchases.map(p => `<tr data-list="purchases" data-id="${p.id}" class="${p.donated ? 'gift' : ''}">
+        <td class="wide" data-l="What"><input data-k="desc" value="${esc(p.desc)}" placeholder="${p.donated ? 'e.g. extra water from home' : 'e.g. 72 pairs of socks'}"></td>
+        <td class="wide" data-l="Adds to inventory"><select data-k="itemId">${sel(p.itemId)}</select></td>
+        <td class="num" data-l="Qty">${numBox('data-k="qty"', num(p.qty) || '')}</td>
+        <td class="num" data-l="Cost $">${p.donated ? `<span class="pill good">Donated</span>` : numBox('data-k="cost"', num(p.cost) || '', '0.00')}</td>
+        <td class="num note ${!p.donated && num(p.qty) && num(p.cost) ? '' : 'empty'}" data-l="Each">${!p.donated && num(p.qty) && num(p.cost) ? money(p.cost/p.qty) : ''}</td>
+        <td data-l="Store / receipt">${p.donated ? '' : `<input data-k="store" value="${esc(p.store)}">`}</td>
+        <td data-l="${p.donated ? 'Given by' : 'Paid by'}"><input list="people" data-k="paidBy" value="${esc(p.paidBy)}" placeholder="${p.donated ? 'Who gave it' : 'Fund'}"></td>
+        <td class="del"><button class="x" data-act="removeRow" title="Remove">×</button></td></tr>`).join('')}
+      <tr class="total"><td colspan="3">Items</td><td class="num">${money(c.itemsCost)}</td><td colspan="4" class="empty"></td></tr>
+    </table></div>
+    <div class="extra">
+      <div class="field"><label>+ Tax &amp; extra costs</label>${numBox('data-f="tax"', num(o.tax) || '', '0.00')}</div>
+      <div class="sum"><span class="note">Total spent</span><b>${money(c.spent)}</b></div>
+    </div>
+    <p class="note"><b>+ Bought</b> is for things you paid for. Leave <b>Paid by</b> empty if it came out of the ministry fund. Put a name if someone paid personally, and it counts as their donation. "Paid by…" sets every purchase at once.<br>
+    <b>Tax &amp; extra costs</b> is for anything on the receipt that isn't one of the items: tax, shipping, bags, a total you couldn't split up. It comes out of the fund.<br>
+    <b>+ Donated supplies</b> is for things given with no cost, like extra water, hand warmers or bags from home. They're added to the inventory.</p>
+  </div>
+
+  <div class="card"><h3>Donations <button class="btn sm" data-act="addD">+ Add donation</button></h3>
+    <div class="tablewrap"><table class="stack don">
+      <tr><th>From</th><th class="num">Amount</th><th></th></tr>
+      ${o.donations.map(d => `<tr data-list="donations" data-id="${d.id}">
+        <td data-l="From"><input list="people" data-k="name" value="${esc(d.name)}" placeholder="Start typing a name…"></td>
+        <td class="num" data-l="Amount $">${numBox('data-k="amount"', num(d.amount) || '', '0.00')}</td>
+        <td class="del"><button class="x" data-act="removeRow" title="Remove">×</button></td></tr>`).join('')}
+      ${Object.entries(c.payers).map(([n,a]) => `<tr class="auto">
+        <td data-l="From"><b>${esc(n)}</b><div class="note">Paid for supplies directly</div></td><td class="num" data-l="Amount $"><b>${money(a)}</b></td><td class="empty"></td></tr>`).join('')}
+      ${c.cover ? `<tr class="auto"><td data-l="From"><b>${esc(me())}</b><div class="note">Covered the shortfall (automatic)</div></td><td class="num" data-l="Amount $"><b>${money(c.cover)}</b></td><td class="empty"></td></tr>` : ''}
+      <tr class="total"><td>Total</td><td class="num">${money(c.raised)}</td><td class="empty"></td></tr>
+    </table></div>
+    <p class="note">Names you've used before pop up as you type.</p>
+  </div>
+
+  <div class="card"><h3>Care packages</h3><div class="row">
+    <div class="field"><label>Already made (on hand)</label>${c.useCarry ? `<input disabled value="${c.startPacks}">` : numBox('data-map="start" data-key="care"', c.startPacks)}</div>
+    <div class="field"><label>Want in total</label>${numBox('data-f="target"', num(o.target))}</div>
+    <div class="field"><label>Need to make</label><input disabled value="${c.toMake}" style="font-weight:600"></div>
+    <div class="field"><label>Left after (counted)</label>${numBox('data-map="counted" data-key="care"', (o.counted||{}).care, 'count them')}</div>
+  </div>
+  ${!c.upcoming && !has((o.counted||{}).care) ? `<p class="note" style="margin:10px 0 0">⚠ Not counted yet. For now it assumes every package was handed out. Type in how many are left once you've counted.</p>` : ''}
+  <div class="chips">
+    <div class="note" style="margin:14px 0 6px"><b>In each package this time</b> (changes with the season, only affects this outreach)</div>
+    ${inPack.map(id => `<span class="chip">${numBox(`data-map="recipe" data-key="${id}"`, num(recipe[id]))}<span>${esc(itemName(id))}</span><button class="x" data-act="removeFromPack" data-arg="${id}" title="Take out">×</button></span>`).join('') || '<span class="note">Nothing yet.</span>'}
+    <select class="addsel noprint" data-act="addToPack"><option value="">+ Add to package…</option>${S.items.filter(i => !inPack.includes(i.id)).map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select>
+  </div></div>
+
+  ${!c.upcoming ? '' : shortList.length ? `<div class="shop"><h3 style="margin:0">🛒 Still need to buy for ${c.toMake} packages <button class="btn ghost sm noprint" data-act="copyShop">Copy list</button></h3>
+    <ul>${shortList.map(r => `<li><b>${r.short}</b> ${esc(r.it.name)}</li>`).join('')}</ul></div>`
+    : c.toMake ? `<div class="shop" style="background:var(--good-soft);border-color:var(--good)"><b class="pos">✓ You have everything needed for ${c.toMake} care packages.</b></div>` : ''}
+
+  <div class="card"><h3>Inventory &amp; given away</h3><div class="tablewrap"><table class="stack inv">
+    <tr><th>Item</th><th class="num">Had</th><th class="num">+ Bought</th><th class="num">+ Donated</th><th class="num">− In packages</th><th class="num">Counted left after</th><th class="num">Given away</th><th></th></tr>
+    <tr class="packs"><td class="wide"><b>Care packages</b></td><td class="num" data-l="Had">${c.startPacks}</td><td class="num" data-l="+ Made">${c.toMake ? '+' + c.toMake + ' made' : '–'}</td><td class="empty"></td><td class="empty"></td>
+      <td class="num" data-l="Counted left">${has((o.counted||{}).care) ? num(o.counted.care) : '–'}</td><td class="num" data-l="Given away"><b>${c.packsGiven}</b></td><td class="empty"></td></tr>
+    ${shown.map(r => `<tr>
+      <td class="wide"><b>${esc(r.it.name)}</b>${r.it.kind === 'supply' ? ' <span class="note">(supply)</span>' : ''}</td>
+      <td class="num" data-l="Had">${c.useCarry ? (r.st || '–') : numBox(`data-map="start" data-key="${r.it.id}"`, r.st || '', '0')}</td>
+      <td class="num" data-l="+ Bought">${r.bought||'–'}</td><td class="num" data-l="+ Donated">${r.donated||'–'}</td><td class="num" data-l="− Packages">${r.need||'–'}</td>
+      <td class="num" data-l="Counted left">${numBox(`data-map="counted" data-key="${r.it.id}"`, r.counted, r.expectLeft)}</td>
+      <td class="num" data-l="${r.it.kind === 'supply' ? 'Used' : 'Given away'}">${r.given ? (r.estimated ? `<span class="note" title="Not counted yet, so this is just what goes in packages">~${r.given}</span>` : `<b>${r.given}</b>`) : '–'}</td>
+      <td class="tag ${r.short&&c.upcoming?'':'empty'}">${r.short&&c.upcoming ? `<span class="pill bad">short ${r.short}</span>` : ''}</td></tr>`).join('')}
+  </table></div>
+  <p class="note">After the outreach, count what's left and type it in <b>Counted left after</b>. That works out what was given away, and the count carries into the next outreach. The grey number in the box is what <i>should</i> be left. ~ means not counted yet.</p></div>
+
+  <div class="card"><h3>Notes</h3><textarea data-f="notes" rows="3" style="border-color:var(--line)" placeholder="Anything to remember…">${esc(o.notes)}</textarea></div>`;
+}
+
+function team() {
+  const list = sorted();
+  const stats = {};
+  list.forEach(o => (o.team || []).forEach(n => {
+    const s = stats[n] = stats[n] || { times:0, last:null, dates:[] };
+    s.times++; s.last = o; s.dates.push(o);
+  }));
+  const rows = Object.entries(stats).sort((a,b) => b[1].times - a[1].times || a[0].localeCompare(b[0]));
+  const withTeam = list.filter(o => (o.team || []).length);
+  const avg = withTeam.length ? withTeam.reduce((s,o) => s + o.team.length, 0) / withTeam.length : 0;
+  return `<h2>Team</h2><p class="sub">Everyone who's gone out with the ministry. Add names on each outreach under <b>Team</b>.</p>
+  <div class="grid">
+    <div class="stat gold"><div class="k">Team members</div><div class="v">${rows.length}</div></div>
+    <div class="stat"><div class="k">Avg. team size</div><div class="v">${avg ? avg.toFixed(1) : '–'}</div></div>
+    <div class="stat"><div class="k">Outreaches with a team listed</div><div class="v">${withTeam.length} / ${list.length}</div></div>
+  </div>
+  <div class="two">
+    <div class="card"><h3>Who's gone</h3>${rows.length ? `<table>
+      <tr><th>Name</th><th class="num">Times</th><th>Last went</th></tr>
+      ${rows.map(([n,s]) => `<tr><td><b>${esc(n)}</b></td><td class="num">${s.times}</td><td class="note">${fmtDate(s.last.date)}</td></tr>`).join('')}
+    </table>` : '<p class="note">No one added yet. Open an outreach and add names under Team.</p>'}</div>
+    <div class="card"><h3>By outreach</h3><table>
+      ${list.slice().reverse().map(o => `<tr><td style="width:40%"><a href="#" data-act="open" data-arg="${o.id}">${esc(o.title || 'Outreach')}</a><div class="note">${fmtDate(o.date)}${o.location ? ' · ' + esc(o.location) : ''}${has(o.served) ? ' · ' + num(o.served) + ' served' : ''}</div></td>
+        <td>${(o.team || []).length ? o.team.map(n => `<span class="pill good" style="margin:2px">${esc(n)}</span>`).join('') : '<span class="note">–</span>'}</td></tr>`).join('')}
+    </table></div>
+  </div>`;
+}
+
+function ideas() {
+  const all = S.ideas || [];
+  const open = all.filter(i => !i.done), done = all.filter(i => i.done);
+  const row = i => `<li class="idea ${i.done ? 'done' : ''}"><label><input type="checkbox" data-act="toggleIdea" data-arg="${i.id}" ${i.done ? 'checked' : ''}>
+    <span>${esc(i.text)}<span class="note"> · ${fmtDate(i.date)}</span></span></label><button class="x" data-act="removeIdea" data-arg="${i.id}" title="Delete">×</button></li>`;
+  return `<h2>Ideas &amp; Suggestions</h2><p class="sub">Things to try or remember for future outreaches. Check them off once they're done.</p>
+  <div class="card"><div class="row">
+    <div class="field" style="flex:4"><label>New idea</label><input id="ideaText" placeholder="e.g. Next outreach add John 3:16 verses"></div>
+    <button class="btn" data-act="addIdea">Add</button></div></div>
+  <div class="card"><h3>To do (${open.length})</h3>${open.length ? `<ul class="ideas">${open.map(row).join('')}</ul>` : '<p class="note">Nothing here. Add an idea above.</p>'}</div>
+  ${done.length ? `<div class="card"><h3>Done (${done.length})</h3><ul class="ideas">${done.map(row).join('')}</ul></div>` : ''}`;
+}
+
+function items() {
+  return `<h2>Items</h2><p class="sub">Everything you keep track of. What goes in a care package is set in each outreach, because it changes with the season.</p>
+  <div class="card"><h3>All items <button class="btn sm" data-act="addItem">+ Add item</button></h3><table class="stack itm">
+    <tr><th>Item</th><th>Type</th><th></th></tr>
+    ${S.items.map(i => `<tr data-item="${i.id}"><td class="wide"><input data-k="name" value="${esc(i.name)}"></td>
+      <td><select data-k="kind"><option value="give" ${i.kind!=='supply'?'selected':''}>Given away</option><option value="supply" ${i.kind==='supply'?'selected':''}>Supply only (not given away)</option></select></td>
+      <td class="del" style="width:40px"><button class="x" data-act="removeItem" title="Remove">×</button></td></tr>`).join('')}
+  </table><p class="note"><b>Supply only</b> is for things like ziplock bags. They're tracked so you know when to reorder, but they don't count as "given away".</p></div>`;
+}
+
+function backup() {
+  return `<h2>Backup &amp; Settings</h2><p class="sub">${ONLINE ? 'Your data is saved on your PC (data.json), so your phone and computer share it. A copy is also kept each day in the backups folder.' : 'Opened as a file, so data is saved only in this browser. Run start-tracker.bat to share it with your phone.'}</p>
+  <div class="card"><h3>Your name</h3><div class="row"><div class="field" style="max-width:320px"><label>Shown when you pay for or give something, or cover a shortfall</label>
+    <input data-act="meName" value="${esc(me())}"></div></div></div>
+  <div class="card"><h3>Backup</h3><div class="row">
+    <button class="btn" data-act="exportJson">Download backup</button>
+    <label class="btn ghost">Restore from backup<input type="file" accept=".json" data-act="importJson" hidden></label></div>
+    <p class="note">You can also use the backup file to move everything to another computer.</p></div>
+  <div class="card"><h3>Spreadsheet</h3><button class="btn" data-act="exportCsv">Download all supplies &amp; donations (CSV for Excel)</button></div>`;
+}
+
+/* ---------- events ---------- */
+// Data changes go through commit() (save + redraw). Moving around only redraws; it never saves.
+const commit = () => { save(); render(); };
+const go = (tab, current = ui.current) => { Object.assign(ui, { tab, current }); saveUi(); render(); };
+const cur = () => S.outreaches.find(x => x.id === ui.current);
+const download = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); };
+function focusLast(list) { const rows = document.querySelectorAll(`tr[data-list="${list}"]`); rows[rows.length-1]?.querySelector('input')?.focus(); }
+const addRow = (list, row) => { cur()[list].push({ id:uid(), ...row }); commit(); focusLast(list); };
+
+// buttons and links: data-act="<name>" data-arg="<what it acts on>"
+const ACTIONS = {
+  tab: tab => go(tab),
+  open: id => go('outreach', id),
+  newOut() {
+    const prev = sorted().at(-1);
+    const n = { id:uid(), date:today(), title:'New Outreach', carry:!!prev, fundOverride:null, start:{}, counted:{},
+      target: prev ? num(prev.target) : 0, recipe: prev ? {...prev.recipe} : {}, donations:[], purchases:[], notes:'' };
+    S.outreaches.push(n); ui.current = n.id; saveUi(); commit();
+  },
+  delOut() { const o = cur(); if (confirm(`Delete "${o.title}" and everything in it?`)) { S.outreaches = S.outreaches.filter(x => x !== o); ui.current = null; saveUi(); commit(); } },
+  addP: () => addRow('purchases', { desc:'', itemId:'', qty:0, cost:0, store:'', paidBy:'', donated:false }),
+  addG: () => addRow('purchases', { desc:'', itemId:'', qty:0, cost:0, store:'', paidBy:me(), donated:true }),
+  addD: () => addRow('donations', { name:'', amount:0 }),
+  removeRow(_, t) { const tr = t.closest('tr'), o = cur(); o[tr.dataset.list] = o[tr.dataset.list].filter(x => x.id !== tr.dataset.id); commit(); },
+  removeFromPack(id) { delete cur().recipe[id]; commit(); },
+  removeTeam(name) { const o = cur(); o.team = (o.team || []).filter(n => n !== name); commit(); },
+  payAll() {
+    const who = prompt('Who paid for ALL the purchases in this outreach?\n(Leave empty to mark them as paid from the ministry fund.)', me());
+    if (who === null) return;
+    cur().purchases.filter(p => !p.donated).forEach(p => p.paidBy = who.trim()); commit();
+  },
+  copyShop(_, t) {
+    const o = cur(), txt = `Shopping list — ${o.title}\n` + calc(o).rows.filter(r => r.short).map(r => `${r.short} ${r.it.name}`).join('\n');
+    navigator.clipboard?.writeText(txt).then(() => { t.textContent = 'Copied!'; });
+  },
+  print: () => window.print(),
+  addIdea() {
+    const box = $('#ideaText'), text = box.value.trim();
+    if (!text) return box.focus();
+    S.ideas = S.ideas || [];
+    S.ideas.unshift({ id:uid(), text, done:false, date:today() });
+    commit(); $('#ideaText')?.focus();
+  },
+  removeIdea(id) { if (confirm('Delete this idea?')) { S.ideas = S.ideas.filter(i => i.id !== id); commit(); } },
+  addItem() { S.items.push({ id:uid(), name:'New item', kind:'give' }); commit(); $('tr[data-item]:last-of-type input')?.select(); },
+  removeItem(_, t) { const id = t.closest('tr').dataset.item; if (confirm('Remove ' + itemName(id) + '?')) { S.items = S.items.filter(i => i.id !== id); commit(); } },
+  exportJson: () => download(`bethany-outreach-backup-${today()}.json`, JSON.stringify(S, null, 2), 'application/json'),
+  exportCsv() {
+    const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
+    const lines = [['Outreach','Date','Type','Description / From','Item','Qty','Amount','Store','Paid / given by'].join(',')];
+    sorted().forEach(x => {
+      x.purchases.forEach(p => lines.push([q(x.title),x.date,p.donated?'Donated supplies':'Purchase',q(p.desc),q(p.itemId?itemName(p.itemId):''),num(p.qty),p.donated?'':num(p.cost).toFixed(2),q(p.store),q(p.paidBy||(p.donated?'':'Fund'))].join(',')));
+      x.donations.forEach(d => lines.push([q(x.title),x.date,'Donation',q(d.name),'','',num(d.amount).toFixed(2),'',''].join(',')));
+    });
+    download('bethany-outreach.csv', '﻿' + lines.join('\r\n'), 'text/csv');
+  },
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('button[data-act], a[data-act]');
+  if (!t) return;
+  e.preventDefault();
+  ACTIONS[t.dataset.act](t.dataset.arg, t);
+});
+
+// typed values: how each kind of box turns text into data ('' = not filled in)
+const parse = {
+  text: v => v,
+  num: v => num(v),
+  optNum: v => v.trim() === '' ? null : num(v),
+  bool: v => v === '1',
+};
+const OUTREACH_FIELDS = { carry:'bool', fundOverride:'optNum', served:'optNum', target:'num', tax:'num' };   // the rest are text
+const ROW_FIELDS = { qty:'num', cost:'num', amount:'num' };
+const MAP_FIELDS = { recipe:'num', start:'num', counted:'optNum' };   // per-item numbers on an outreach
+
+// boxes that do something special when changed: data-act="<name>"
+const CHANGES = {
+  pick: t => go('outreach', t.value),
+  meName(t) {
+    const old = me(), nu = t.value.trim() || 'Me';
+    S.outreaches.forEach(x => x.purchases.forEach(p => { if ((p.paidBy||'').trim() === old) p.paidBy = nu; }));
+    S.me = nu; commit();
+  },
+  addTeam(t) {
+    const names = t.value.split(',').map(n => n.trim()).filter(Boolean);
+    if (!names.length) return;
+    const o = cur(); o.team = [...new Set([...(o.team || []), ...names])]; commit(); $('[data-act="addTeam"]')?.focus();
+  },
+  addToPack(t) { if (t.value) { const o = cur(); o.recipe = o.recipe || {}; o.recipe[t.value] = 1; commit(); } },
+  toggleIdea(t) { S.ideas.find(i => i.id === t.dataset.arg).done = t.checked; commit(); },
+  importJson(t) {
+    const f = t.files[0]; if (!f) return;
+    f.text().then(txt => { try { const d = migrate(JSON.parse(txt)); if (!d) throw 0; S = d; ui.tab = 'overview'; saveUi(); commit(); alert('Backup restored.'); } catch { alert('That file is not a valid backup.'); } });
+  },
+};
+document.addEventListener('change', e => {
+  const t = e.target, { act, f, map, key, k } = t.dataset;
+  if (act) return CHANGES[act](t);
+  const o = cur(), tr = t.closest('tr');
+  if (f) o[f] = parse[OUTREACH_FIELDS[f] || 'text'](t.value);
+  else if (map) {
+    const v = parse[MAP_FIELDS[map]](t.value);
+    o[map] = o[map] || {};
+    if (v === null) delete o[map][key]; else o[map][key] = v;
+  }
+  else if (tr?.dataset.list) o[tr.dataset.list].find(x => x.id === tr.dataset.id)[k] = parse[ROW_FIELDS[k] || 'text'](t.value);
+  else if (tr?.dataset.item) S.items.find(i => i.id === tr.dataset.item)[k] = t.value;
+  else return;
+  commit();
+});
+// Enter in a box = done (jumps out so the change saves); in the idea box it adds the idea
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'ideaText') return ACTIONS.addIdea();
+  if (e.target.matches('input:not([type=file]):not([type=checkbox])')) e.target.blur();
+});
+
+(async () => {
+  S = loadLocal();
+  if (ONLINE) {
+    const res = await pull();
+    // first run puts this data on the server; converted older data gets saved in the new layout
+    if (res === 'empty' || res === 'migrated') { S = S || seed(); return commit(); }
+  }
+  S = S || seed();
+  render();
+})();
+</script>
+</body>
+</html>

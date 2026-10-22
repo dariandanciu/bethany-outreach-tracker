@@ -1,0 +1,6 @@
+# The ministry's real data (donor names and amounts) stays on this PC only
+data.json
+data.json.tmp
+backups/
+
+__pycache__/
