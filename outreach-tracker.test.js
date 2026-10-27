@@ -37,7 +37,7 @@ function load({ fetch } = {}) {
   };
   vm.createContext(ctx);
   vm.runInContext(src + `
-;globalThis.__T = { calc, migrate, push, pull, RECIPES, ui, ACTIONS, KEY,
+;globalThis.__T = { calc, migrate, push, pull, RECIPES, ui, ACTIONS, CHANGES, KEY, shown,
   get S() { return S; }, set S(v) { S = v; }, get dirty() { return dirty; }, set dirty(v) { dirty = v; } };`, ctx);
   return Object.assign(ctx.__T, { timers, alerts, stored, status: () => (els['#sync'] || {}).textContent });
 }
@@ -295,6 +295,17 @@ test('each outreach builds on the one before it by date, not by list order', () 
   const T = load(); const S = T.S = money();      // money() lists feb before jan on purpose
   assert.equal(T.calc(S.jan).prev, null);
   assert.equal(T.calc(S.feb).prev.endFund, T.calc(S.jan).endFund);
+});
+
+test('privacy: Overview amounts are hidden by default and showing them is a per-device view setting', () => {
+  const T = load(); T.S = money();
+  assert.equal(T.ui.hideMoney, true);
+  assert.equal(T.shown(239.15), '$•••');
+  T.stored.length = 0;
+  T.CHANGES.hideMoney({ checked: false });
+  assert.equal(T.shown(239.15), '$239.15');
+  assert.equal(T.stored.includes(T.KEY), false, 'turning it off saved the shared data');
+  assert.equal('hideMoney' in T.S, false);
 });
 
 test('a brand-new computer starts with the usual items and nothing else', () => {
