@@ -31,10 +31,11 @@ class QuietHandler(server.Handler):
 class ServerTest(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
-        self.paths = (server.PAGE, server.DATA, server.BACKUPS)
+        self.paths = (server.PAGE, server.DATA, server.BACKUPS, server.RECEIPTS)
         server.PAGE = os.path.join(self.dir, "outreach-tracker.html")
         server.DATA = os.path.join(self.dir, "data.json")
         server.BACKUPS = os.path.join(self.dir, "backups")
+        server.RECEIPTS = os.path.join(self.dir, "receipts")
         with open(server.PAGE, "w", encoding="utf-8") as f:
             f.write("<html>tracker</html>")
 
@@ -44,7 +45,7 @@ class ServerTest(unittest.TestCase):
     def tearDown(self):
         self.httpd.shutdown()
         self.httpd.server_close()
-        server.PAGE, server.DATA, server.BACKUPS = self.paths
+        server.PAGE, server.DATA, server.BACKUPS, server.RECEIPTS = self.paths
         shutil.rmtree(self.dir)
 
     # helpers
@@ -182,6 +183,59 @@ class ServerTest(unittest.TestCase):
         self.put({"outreaches": []}, rev=1)
         self.put(b"[]", rev=2)
         self.assertFalse(os.path.exists(self.backup_path()))
+
+
+    # home-screen app files
+
+    def test_serves_manifest_service_worker_and_icons(self):
+        for path, ctype in (("/manifest.webmanifest", "application/manifest+json"), ("/sw.js", "text/javascript"),
+                            ("/icons/icon-192.png", "image/png"), ("/icons/apple-touch-icon.png", "image/png")):
+            status, body, r = self.request("GET", path)
+            self.assertEqual(status, 200, path)
+            self.assertTrue(body, path)
+            self.assertIn(ctype, r.getheader("Content-Type"), path)
+
+    def test_only_listed_files_are_served(self):
+        for path in ("/server.py", "/icons/../server.py", "/icons/nope.png", "/data.json", "/backups/x.json"):
+            self.assertEqual(self.request("GET", path)[0], 404, path)
+
+    # receipt photos
+
+    def upload(self, body=b"\xff\xd8photo", ctype="image/jpeg"):
+        status, resp, _ = self.request("POST", "/api/receipts", body, {"Content-Type": ctype})
+        return status, json.loads(resp)
+
+    def test_upload_saves_photo_and_serves_it_back(self):
+        status, resp = self.upload()
+        self.assertEqual(status, 200)
+        self.assertRegex(resp["file"], r"^[0-9a-f]{32}\.jpg$")
+        status, body, r = self.request("GET", "/receipts/" + resp["file"])
+        self.assertEqual((status, body), (200, b"\xff\xd8photo"))
+        self.assertEqual(r.getheader("Content-Type"), "image/jpeg")
+
+    def test_each_upload_gets_its_own_name(self):
+        self.assertNotEqual(self.upload()[1]["file"], self.upload()[1]["file"])
+
+    def test_png_and_webp_keep_their_type(self):
+        self.assertTrue(self.upload(ctype="image/png")[1]["file"].endswith(".png"))
+        self.assertTrue(self.upload(ctype="image/webp")[1]["file"].endswith(".webp"))
+
+    def test_non_photos_and_empty_uploads_are_refused(self):
+        for body, ctype in ((b"<script>", "text/html"), (b"x", "application/octet-stream"), (b"", "image/jpeg")):
+            self.assertEqual(self.upload(body, ctype), (400, {"error": "not a photo"}), ctype)
+        self.assertFalse(os.path.exists(server.RECEIPTS) and os.listdir(server.RECEIPTS))
+
+    def test_delete_removes_the_photo(self):
+        name = self.upload()[1]["file"]
+        self.assertEqual(self.request("DELETE", "/api/receipts/" + name)[0], 200)
+        self.assertEqual(self.request("GET", "/receipts/" + name)[0], 404)
+
+    def test_receipt_names_cannot_reach_other_files(self):
+        self.write_data({"outreaches": [], "rev": 1})
+        for name in ("../data.json", "..%2Fdata.json", "data.json", "abc.jpg", "x" * 32 + ".jpg"):
+            self.assertEqual(self.request("GET", "/receipts/" + name)[0], 404, name)
+            self.assertEqual(self.request("DELETE", "/api/receipts/" + name)[0], 404, name)
+        self.assertTrue(os.path.exists(server.DATA))
 
 
 if __name__ == "__main__":

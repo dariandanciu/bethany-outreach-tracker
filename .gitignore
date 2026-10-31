@@ -2,5 +2,6 @@
 data.json
 data.json.tmp
 backups/
+receipts/
 
 __pycache__/

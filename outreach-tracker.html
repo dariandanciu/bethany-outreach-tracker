@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bethany Outreach Tracker</title>
+<!-- home-screen app: icon, name and full-screen on iPhone and Android -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bethany">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -95,7 +104,7 @@ select{min-width:130px}
 .outpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
 .outpick select{width:auto;border-color:var(--line);background:var(--card);font-weight:600}
 nav .ic{display:none}
-#sync{margin-left:auto;font-size:12px;color:#cfd9e8;white-space:nowrap}
+#sync{margin-left:auto;font:12px Inter,sans-serif;color:#cfd9e8;white-space:nowrap;background:none;border:0;padding:8px 0 8px 8px}
 #sync.err{color:#f2a49c}
 
 /* ---------- phone mode ---------- */
@@ -149,6 +158,25 @@ nav .ic{display:none}
   table.inv td.tag{position:absolute;top:10px;right:10px}
   table.inv td b{font-size:18px}
 }
+/* opened from the home screen: no browser bar, so keep clear of the notch and the home bar */
+header{padding-top:max(18px, env(safe-area-inset-top));padding-left:max(16px, env(safe-area-inset-left));padding-right:max(16px, env(safe-area-inset-right))}
+@media (max-width:700px){ header{padding-top:max(12px, env(safe-area-inset-top))} }
+@media (display-mode: standalone){ body{overscroll-behavior-y:none} }
+#sync{cursor:pointer;user-select:none}
+
+/* receipt photos */
+.receipts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px}
+.receipt{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);position:relative}
+.receipt a{display:block;aspect-ratio:3/4;background:var(--line)}
+.receipt img{width:100%;height:100%;object-fit:cover;display:block}
+.receipt input{border:0;border-top:1px solid var(--line);border-radius:0;font-size:13px;padding:8px}
+.receipt .x{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px}
+.receipt .x:hover{background:var(--bad);color:#fff}
+.photo-btn{display:inline-flex;align-items:center;gap:6px}
+#viewer{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+#viewer img{max-width:100%;max-height:100%;object-fit:contain}
+#viewer button{position:absolute;top:max(12px, env(safe-area-inset-top));right:12px;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:99px;width:44px;height:44px;font-size:24px;cursor:pointer}
+@media (max-width:700px){ .receipts{grid-template-columns:1fr 1fr} }
 @media print{header nav,.btn,.x,.noprint{display:none!important}body{background:#fff}.card{break-inside:avoid}}
 </style>
 </head>
@@ -159,7 +187,7 @@ nav .ic{display:none}
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="14" y="3" width="6" height="28" rx="1.5" fill="#d9b45a"/><rect x="6" y="10" width="22" height="6" rx="1.5" fill="#d9b45a"/></svg>
       <div><h1>Bethany Outreach</h1><small>Homeless Ministry · Supply &amp; Fund Tracker</small></div>
     </div>
-    <span id="sync"></span>
+    <button id="sync" data-act="refresh" title="Tap to get the latest changes"></button>
   </div>
   <div class="wrap"><nav id="nav"></nav></div>
 </header>
@@ -490,6 +518,15 @@ function outreach() {
     <b>+ Donated supplies</b> is for things given with no cost, like extra water, hand warmers or bags from home. They're added to the inventory.</p>
   </div>
 
+  <div class="card"><h3>Receipts ${ONLINE ? `<label class="btn sm photo-btn noprint">📷 Add photo<input type="file" accept="image/*" multiple data-act="addReceipt" hidden></label>` : ''}</h3>
+    ${!ONLINE ? '<p class="note">Receipt photos need the tracker running on your PC (start-tracker.bat).</p>'
+      : (o.receipts || []).length ? `<div class="receipts">${o.receipts.map(r => `<div class="receipt" data-list="receipts" data-id="${r.id}">
+        <a href="receipts/${esc(r.file)}" data-act="viewReceipt" data-arg="${esc(r.file)}"><img src="receipts/${esc(r.file)}" loading="lazy" alt="Receipt photo"></a>
+        <input data-k="note" value="${esc(r.note)}" placeholder="Store, what it was for…">
+        <button class="x noprint" data-act="removeReceipt" data-arg="${r.id}" title="Delete photo">×</button></div>`).join('')}</div>`
+      : '<p class="note">No receipts yet. Tap <b>📷 Add photo</b> to take a picture of a receipt or pick one from your photos.</p>'}
+  </div>
+
   <div class="card"><h3>Donations <button class="btn sm" data-act="addD">+ Add donation</button></h3>
     <div class="tablewrap"><table class="stack don">
       <tr><th>From</th><th class="num">Amount</th><th></th></tr>
@@ -613,6 +650,18 @@ const download = (name, text, type) => { const a = document.createElement('a'); 
 function focusLast(list) { const rows = document.querySelectorAll(`tr[data-list="${list}"]`); rows[rows.length-1]?.querySelector('input')?.focus(); }
 const addRow = (list, row) => { cur()[list].push({ id:uid(), ...row }); commit(); focusLast(list); };
 
+// phone photos are often 3–5 MB; a receipt stays readable at 1600px, which is a few hundred KB
+async function shrinkPhoto(file) {
+  let img;
+  try { img = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch { return file; }   // a format or browser that can't shrink it: send it as-is
+  const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(done => c.toBlob(done, 'image/jpeg', 0.82));
+}
+
 // buttons and links: data-act="<name>" data-arg="<what it acts on>"
 const ACTIONS = {
   tab: tab => go(tab),
@@ -640,6 +689,20 @@ const ACTIONS = {
     navigator.clipboard?.writeText(txt).then(() => { t.textContent = 'Copied!'; });
   },
   print: () => window.print(),
+  async refresh() { if (dirty) return; setStatus('Syncing…'); if (await pull() !== 'fail') render(); },
+  viewReceipt(file) {
+    const v = document.createElement('div');
+    v.id = 'viewer';
+    v.innerHTML = `<img src="receipts/${esc(file)}" alt="Receipt photo"><button data-act="closeViewer" aria-label="Close">×</button>`;
+    document.body.append(v);
+  },
+  closeViewer: () => $('#viewer')?.remove(),
+  removeReceipt(id) {
+    if (!confirm('Delete this receipt photo?')) return;
+    const o = cur(), r = o.receipts.find(x => x.id === id);
+    o.receipts = o.receipts.filter(x => x !== r); commit();
+    fetch('api/receipts/' + r.file, { method:'DELETE' }).catch(() => {});
+  },
   addIdea() {
     const box = $('#ideaText'), text = box.value.trim();
     if (!text) return box.focus();
@@ -693,6 +756,21 @@ const CHANGES = {
     const o = cur(); o.team = [...new Set([...(o.team || []), ...names])]; commit(); $('[data-act="addTeam"]')?.focus();
   },
   addToPack(t) { if (t.value) { const o = cur(); o.recipe = o.recipe || {}; o.recipe[t.value] = 1; commit(); } },
+  async addReceipt(t) {
+    const files = [...t.files], o = cur();
+    if (!files.length) return;
+    setStatus(`Uploading ${files.length} photo${files.length > 1 ? 's' : ''}…`);
+    try {
+      for (const f of files) {
+        const photo = await shrinkPhoto(f);
+        const r = await fetch('api/receipts', { method:'POST', headers:{ 'Content-Type': photo.type }, body: photo });
+        if (!r.ok) throw 0;
+        o.receipts = o.receipts || [];
+        o.receipts.push({ id:uid(), file:(await r.json()).file, note:'', date:today() });
+      }
+    } catch { alert("A photo couldn't be uploaded. Make sure the tracker is running on your PC, then try again."); }
+    commit();
+  },
   hideMoney(t) { ui.hideMoney = t.checked; saveUi(); render(); },   // a view setting: this device only, never saved to the server
   toggleIdea(t) { S.ideas.find(i => i.id === t.dataset.arg).done = t.checked; commit(); },
   importJson(t) {
@@ -703,24 +781,28 @@ const CHANGES = {
 document.addEventListener('change', e => {
   const t = e.target, { act, f, map, key, k } = t.dataset;
   if (act) return CHANGES[act](t);
-  const o = cur(), tr = t.closest('tr');
+  const o = cur(), list = t.closest('[data-list]'), item = t.closest('[data-item]');
   if (f) o[f] = parse[OUTREACH_FIELDS[f] || 'text'](t.value);
   else if (map) {
     const v = parse[MAP_FIELDS[map]](t.value);
     o[map] = o[map] || {};
     if (v === null) delete o[map][key]; else o[map][key] = v;
   }
-  else if (tr?.dataset.list) o[tr.dataset.list].find(x => x.id === tr.dataset.id)[k] = parse[ROW_FIELDS[k] || 'text'](t.value);
-  else if (tr?.dataset.item) S.items.find(i => i.id === tr.dataset.item)[k] = t.value;
+  else if (list) o[list.dataset.list].find(x => x.id === list.dataset.id)[k] = parse[ROW_FIELDS[k] || 'text'](t.value);
+  else if (item) S.items.find(i => i.id === item.dataset.item)[k] = t.value;
   else return;
   commit();
 });
 // Enter in a box = done (jumps out so the change saves); in the idea box it adds the idea
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') return ACTIONS.closeViewer();
   if (e.key !== 'Enter') return;
   if (e.target.id === 'ideaText') return ACTIONS.addIdea();
   if (e.target.matches('input:not([type=file]):not([type=checkbox])')) e.target.blur();
 });
+
+// lets phones install it as an app (needs the secure https address)
+if (globalThis.isSecureContext && navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 (async () => {
   S = loadLocal();

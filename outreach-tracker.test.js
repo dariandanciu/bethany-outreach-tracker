@@ -32,6 +32,7 @@ function load({ fetch } = {}) {
     navigator: {},
     fetch: fetch || (() => Promise.reject(new Error('no network in tests'))),
     alert: msg => alerts.push(msg),
+    confirm: () => true,
     setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
     clearTimeout() {},
   };
@@ -306,6 +307,45 @@ test('privacy: Overview amounts are hidden by default and showing them is a per-
   assert.equal(T.shown(239.15), '$239.15');
   assert.equal(T.stored.includes(T.KEY), false, 'turning it off saved the shared data');
   assert.equal('hideMoney' in T.S, false);
+});
+
+/* ---------------- receipt photos ---------------- */
+
+function receiptsTest(handler) {
+  const calls = [];
+  const T = load({ fetch: async (url, opts = {}) => { calls.push({ url, ...opts }); return handler(url, opts); } });
+  T.S = money(); T.ui.current = 'jan';
+  return { T, calls, o: T.S.jan };
+}
+const photo = (type = 'image/jpeg') => ({ type, size: 10 });   // stands in for a picked file
+
+test('receipts: each picked photo is uploaded and recorded on the outreach', async () => {
+  const names = ['a'.repeat(32) + '.jpg', 'b'.repeat(32) + '.jpg'];
+  const { T, calls, o } = receiptsTest(() => res(200, { file: names.shift() }));
+  T.stored.length = 0;
+  await T.CHANGES.addReceipt({ files: [photo(), photo()] });
+  assert.deepEqual(calls.map(c => [c.url, c.method]), [['api/receipts', 'POST'], ['api/receipts', 'POST']]);
+  assert.equal(calls[0].headers['Content-Type'], 'image/jpeg');
+  assert.deepEqual(plain(o.receipts.map(r => r.file)), ['a'.repeat(32) + '.jpg', 'b'.repeat(32) + '.jpg']);
+  assert.ok(o.receipts.every(r => r.id && r.note === '' && r.date));
+  assert.equal(T.stored.includes(T.KEY), true, 'the new receipts were not saved');
+  assert.equal(T.alerts.length, 0);
+});
+
+test('receipts: a failed upload warns and keeps the photos that did upload', async () => {
+  let n = 0;
+  const { T, o } = receiptsTest(() => ++n === 1 ? res(200, { file: 'c'.repeat(32) + '.jpg' }) : res(400, {}));
+  await T.CHANGES.addReceipt({ files: [photo(), photo()] });
+  assert.equal(o.receipts.length, 1);
+  assert.equal(T.alerts.length, 1);
+});
+
+test('receipts: deleting removes it from the outreach and asks the server to delete the file', async () => {
+  const { T, calls, o } = receiptsTest(() => res(200, { ok: true }));
+  o.receipts = [{ id: 'r1', file: 'd'.repeat(32) + '.jpg', note: 'Walmart' }, { id: 'r2', file: 'e'.repeat(32) + '.jpg', note: '' }];
+  T.ACTIONS.removeReceipt('r1');
+  assert.deepEqual(plain(o.receipts.map(r => r.id)), ['r2']);
+  assert.deepEqual([calls[0].url, calls[0].method], ['api/receipts/' + 'd'.repeat(32) + '.jpg', 'DELETE']);
 });
 
 test('a brand-new computer starts with the usual items and nothing else', () => {
