@@ -20,7 +20,7 @@ echo.
 echo   Bethany Outreach Tracker is running. Keep this window open.
 echo.
 echo   On this PC:   http://localhost:8787
-echo   On phone:     https://desktop-2b4bt7k.tail2c7e41.ts.net:8790   (Tailscale on, add it to your Home Screen)
+echo   On phone:     https://dariang459.tail2c7e41.ts.net:8790   (Tailscale on, add it to your Home Screen)
 if defined TSIP echo   (older link:  http://%TSIP%:8787)
 echo.
 start "" http://localhost:8787
