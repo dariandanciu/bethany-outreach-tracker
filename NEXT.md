@@ -1,2 +1,2 @@
 # Next step
-Post the tracker on X with its screenshot and tag @jakeottiger.
+Reply to anyone who comments on the X post; join the OpenWorks Discord.
